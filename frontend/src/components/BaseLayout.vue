@@ -12,6 +12,7 @@
 						</div>
 						<div class="flex flex-row items-center gap-3 ml-auto">
 							<router-link
+								v-if="!checkinRequired"
 								:to="{ name: 'Notifications' }"
 								v-slot="{ navigate }"
 								class="flex flex-col items-center"
@@ -54,6 +55,7 @@ import { IonHeader, IonContent, IonPage } from "@ionic/vue"
 import { FeatherIcon, Avatar } from "frappe-ui"
 
 import { unreadNotificationsCount } from "@/data/notifications"
+import { checkinRequired } from "@/data/checkinGate"
 import FrappeHRLogo from "@/components/icons/FrappeHRLogo.vue"
 
 import { inject } from "vue"

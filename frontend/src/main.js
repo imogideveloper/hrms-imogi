@@ -19,6 +19,7 @@ import { IonicVue } from "@ionic/vue"
 import { session } from "@/data/session"
 import { userResource } from "@/data/user"
 import { employeeResource } from "@/data/employee"
+import { checkinRequired, isAllowedBeforeCheckin, refreshCheckinGate } from "@/data/checkinGate"
 
 import dayjs from "@/utils/dayjs"
 import getIonicConfig from "@/utils/ionicConfig"
@@ -140,6 +141,11 @@ router.beforeEach(async (to, _, next) => {
 		} else if (["Login", "ForgotPassword"].includes(to.name)) {
 			next({ name: "Home" })
 		} else {
+			// Otoexpert: belum absen masuk hari ini -> hanya layar Check In
+			if (!isAllowedBeforeCheckin(to.name)) {
+				await refreshCheckinGate()
+				if (checkinRequired.value) return next({ name: "Home" })
+			}
 			next()
 		}
 	} else {

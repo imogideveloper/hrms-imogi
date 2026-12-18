@@ -22,7 +22,7 @@
 					</div>
 				</div>
 				<router-link
-					v-if="settings.data?.allow_employee_checkin_from_mobile_app"
+					v-if="settings.data?.allow_employee_checkin_from_mobile_app && !checkinRequired"
 					:to="{ name: 'EmployeeCheckinListView' }"
 					class="shrink-0 rounded-full bg-white/15 p-2"
 					:aria-label="__('Employee Checkin History')"
@@ -165,6 +165,7 @@ import { IonModal, modalController } from "@ionic/vue"
 import { formatTimestamp } from "@/utils/formatters"
 import { settings } from "@/data/settings"
 import { homeSummary } from "@/data/homeSummary"
+import { checkinRequired } from "@/data/checkinGate"
 import SkyBackdrop from "@/components/SkyBackdrop.vue"
 
 const DOCTYPE = "Employee Checkin"

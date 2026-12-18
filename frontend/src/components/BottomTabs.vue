@@ -1,5 +1,6 @@
 <template>
 	<ion-tab-bar
+		v-show="!checkinRequired"
 		slot="bottom"
 		class="bg-white shadow-md sm:w-96 py-2 pb-2 standalone:pb-safe-bottom"
 	>
@@ -33,6 +34,7 @@ import SalaryIcon from "@/components/icons/SalaryIcon.vue"
 import AttendanceIcon from "@/components/icons/AttendanceIcon.vue"
 import OvertimeIcon from "@/components/icons/OvertimeIcon.vue"
 import { inject } from "vue"
+import { checkinRequired } from "@/data/checkinGate"
 
 const __ = inject("$translate")
 
