@@ -7,13 +7,13 @@
 				<MonthAttendance />
 				<div class="w-full">
 					<router-link :to="{ name: 'AttendanceRequestFormView' }" v-slot="{ navigate }">
-						<Button @click="navigate" variant="solid" class="w-full py-5 text-base !bg-[#0047BA] hover:!bg-[#003ea3]">
+						<Button @click="navigate" variant="solid" class="w-full !h-14 !rounded-[18px] !text-[17px] !font-extrabold !bg-[#0047BA] hover:!bg-[#003ea3]">
 							{{ __("Request Attendance") }}
 						</Button>
 					</router-link>
 				</div>
 				<div>
-					<div class="text-base text-gray-900 font-semibold">{{ __("Recent Attendance Requests") }}</div>
+					<div class="text-[17px] font-extrabold tracking-tight text-[#101828] mb-2">{{ __("Recent Attendance Requests") }}</div>
 					<RequestList
 						:component="markRaw(AttendanceRequestItem)"
 						:items="myAttendanceRequests?.data?.slice(0, 5)"

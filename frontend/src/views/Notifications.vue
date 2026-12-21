@@ -1,27 +1,21 @@
 <template>
 	<ion-page>
-		<ion-content class="ion-padding">
+		<ion-content class="ion-padding" style="--background: #F3F5F8">
 			<div class="flex flex-col h-screen w-screen">
 				<div class="w-full sm:w-96">
 					<header
-						class="flex flex-row bg-white shadow-sm py-4 px-3 items-center justify-between border-b sticky top-0 z-10"
+						class="flex flex-row bg-white py-0 px-1 h-16 items-center border-b border-[#E4E8EE] sticky top-0 z-10"
 					>
-						<div class="flex flex-row items-center">
-							<Button
-								variant="ghost"
-								class="!pl-0 hover:bg-white"
-								@click="router.back()"
-							>
-								<FeatherIcon name="chevron-left" class="h-5 w-5" />
-							</Button>
-							<h2 class="text-xl font-semibold text-gray-900">{{ __("Notifications") }} </h2>
-						</div>
+						<button type="button" aria-label="Back" class="w-11 h-11 shrink-0 grid place-items-center text-[#101828]" @click="router.back()">
+							<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+						</button>
+						<h2 class="text-[19px] leading-[26px] font-extrabold tracking-tight text-[#101828] m-0">{{ __("Notifications") }}</h2>
 					</header>
 
 					<div class="flex flex-col gap-4 mt-5 p-4">
 						<div class="flex flex-row justify-between items-center">
 							<div
-								class="text-lg text-gray-800 font-semibold"
+								class="text-[15px] font-bold text-[#101828]"
 								v-if="unreadNotificationsCount.data"
 							>
 								{{ __("{0} Unread", [unreadNotificationsCount.data]) }}
@@ -40,6 +34,7 @@
 								<Button
 									v-if="unreadNotificationsCount.data"
 									variant="outline"
+									class="!text-[#0047BA] !border-[#0047BA]/30"
 									@click="markAllAsRead.submit"
 									:loading="markAllAsRead.loading"
 								>
@@ -52,14 +47,15 @@
 						</div>
 
 						<div
-							class="flex flex-col bg-white rounded"
+							class="flex flex-col bg-white rounded-[22px] overflow-hidden"
 							v-if="notifications.data?.length"
 						>
 							<router-link
 								:class="[
-									'flex flex-row items-start p-4 justify-between border-b before:mt-3',
+									'flex flex-row items-start p-4 justify-between before:mt-3',
 									`before:content-[''] before:mr-2 before:shrink-0 before:w-1.5 before:h-1.5 before:rounded-full`,
-									item.read ? 'bg-white-500' : 'before:bg-blue-500',
+									item.read ? 'bg-white-500' : 'before:bg-[#0047BA]',
+									item !== notifications.data[notifications.data.length - 1] && 'border-b border-[#E8ECF1]',
 								]"
 								v-for="item in notifications.data"
 								:key="item.name"
@@ -69,15 +65,14 @@
 								<EmployeeAvatar :userID="item.from_user" size="lg" />
 								<div class="flex flex-col gap-0.5 grow ml-3">
 									<div
-										class="text-sm leading-5 font-normal text-gray-800"
+										class="text-[14px] leading-5 font-normal text-[#101828]"
 										v-html="item.message"
 									></div>
-									<div class="text-xs font-normal text-gray-500">
+									<div class="text-[12px] font-normal text-[#566275]">
 										{{ dayjs(item.creation).fromNow() }}
 									</div>
 								</div>
 							</router-link>
-							
 						</div>
 						<div v-if="notifications.data?.length && notifications.hasNextPage" class="flex">
 							<Button
@@ -88,7 +83,16 @@
 								{{ __('Load more') }}
 							</Button>
 						</div>
-						<EmptyState v-else-if="!notifications.data" :message="__('You have no notifications')" />
+
+						<div v-else-if="!notifications.data" class="bg-white rounded-[22px]">
+							<div class="flex flex-col items-center text-center gap-1 px-4 pt-7 pb-6">
+								<div class="w-[72px] h-[72px] rounded-full bg-[#EAF0FB] text-[#0047BA] grid place-items-center mb-3">
+									<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2.2 2.2 0 0 0 4 0" /></svg>
+								</div>
+								<p class="m-0 text-[16px] leading-[22px] font-bold text-[#101828]">{{ __("No notifications yet") }}</p>
+								<p class="m-0 text-[13px] leading-[18px] text-[#566275] max-w-[270px]">{{ __("Request status and check-in reminders will show up here.") }}</p>
+							</div>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -103,7 +107,6 @@ import { createResource, FeatherIcon } from "frappe-ui"
 
 import { computed, inject, onMounted, ref } from "vue"
 import EmployeeAvatar from "@/components/EmployeeAvatar.vue"
-import EmptyState from "@/components/EmptyState.vue"
 
 import {
 	unreadNotificationsCount,

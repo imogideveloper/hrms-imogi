@@ -1,35 +1,36 @@
 <template>
-	<div class="flex flex-col gap-5 w-full">
-		<div class="flex flex-row justify-between items-center">
-			<div class="text-base text-gray-900 font-semibold">{{ __("Upcoming Holidays") }}</div>
-			<div
+	<div class="w-full bg-white rounded-[22px] px-4" :class="upcomingHolidays?.length ? 'py-2' : ''">
+		<div class="flex flex-row justify-between items-center" :class="upcomingHolidays?.length ? '' : 'py-2'">
+			<h2 class="m-0 text-[17px] font-extrabold tracking-tight text-[#101828]">{{ __("Upcoming Holidays") }}</h2>
+			<button
 				v-if="holidays?.data?.length"
+				type="button"
 				id="open-holiday-list"
-				class="text-sm text-[#0047BA] cursor-pointer"
+				class="h-11 bg-transparent text-[14px] font-bold text-[#0047BA]"
 			>
 				{{ __("View All") }}
-			</div>
+			</button>
 		</div>
 
-		<div class="flex flex-col bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden" v-if="upcomingHolidays?.length">
+		<div v-if="upcomingHolidays?.length" class="flex flex-col">
 			<div
-				class="flex flex-row flex-start p-4 items-center justify-between border-b"
-				v-for="holiday in upcomingHolidays"
+				class="flex flex-row items-center gap-3.5 py-3.5"
+				:class="idx > 0 && 'border-t border-[#E8ECF1]'"
+				v-for="(holiday, idx) in upcomingHolidays"
 				:key="holiday.holiday_date"
 			>
-				<div class="flex flex-row items-center gap-3 grow">
-					<FeatherIcon name="calendar" class="h-5 w-5 text-gray-500" />
-					<div class="text-base font-normal text-gray-800">
-						{{ __(holiday.description) }}
-					</div>
+				<div class="w-12 h-[52px] shrink-0 rounded-[14px] bg-[#FDE7E8] text-[#B3141C] flex flex-col items-center justify-center">
+					<span class="text-[18px] leading-[21px] font-extrabold">{{ dayjs(holiday.holiday_date).format("D") }}</span>
+					<span class="text-[12px] leading-[15px] font-bold">{{ dayjs(holiday.holiday_date).format("MMM") }}</span>
 				</div>
-				<div class="text-base font-bold text-gray-800">
-					{{ holiday.formatted_holiday_date }}
+				<div class="min-w-0 flex-1">
+					<p class="m-0 text-[14px] leading-[20px] font-bold text-[#101828] truncate">{{ __(holiday.description) }}</p>
+					<p class="m-0 text-[13px] leading-[18px] text-[#566275] mt-0.5">{{ holiday.formatted_holiday_date }}</p>
 				</div>
 			</div>
 		</div>
 
-		<EmptyState :message="__('You have no upcoming holidays')" v-else />
+		<div v-else class="pb-3 text-[14px] text-[#566275]">{{ __("You have no upcoming holidays") }}</div>
 	</div>
 
 	<ion-modal

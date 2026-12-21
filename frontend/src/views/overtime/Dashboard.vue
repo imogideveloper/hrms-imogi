@@ -3,45 +3,47 @@
 	<BaseLayout :pageTitle="__('My Overtime')">
 		<template #body>
 			<div class="flex flex-col gap-5 mt-7 mb-7 p-4">
-				<div class="grid grid-cols-1 bg-white rounded-xl border border-gray-100 shadow-sm px-4 py-3">
-					<div class="text-[12px] text-gray-500">{{ __("Overtime this period") }}</div>
-					<div class="text-xl font-semibold text-gray-900">
-						{{ __("{0} hours", [homeSummary.data?.overtime_hours ?? 0]) }}
+				<section class="rounded-[28px] bg-[#13204A] text-white px-4 pt-5 pb-4">
+					<div class="px-1">
+						<p class="m-0 text-[15px] font-bold">{{ __("Overtime this period") }}</p>
+						<p class="m-0 mt-1.5 text-[48px] leading-[52px] font-extrabold tracking-tight">
+							{{ homeSummary.data?.overtime_hours ?? 0 }}
+							<span class="text-[20px] font-bold tracking-normal">{{ __("hours") }}</span>
+						</p>
+						<p v-if="homeSummary.data?.period_start" class="m-0 mb-5 text-[13px]">
+							{{ formatDate(homeSummary.data.period_start) }} – {{ formatDate(homeSummary.data.period_end) }}
+						</p>
 					</div>
-					<div v-if="homeSummary.data?.period_start" class="text-[12px] text-gray-500">
-						{{ __("Period {0} – {1}", [formatDate(homeSummary.data.period_start), formatDate(homeSummary.data.period_end)]) }}
-					</div>
-				</div>
-
-				<router-link :to="{ name: 'OvertimeFormView' }" v-slot="{ navigate }">
-					<Button @click="navigate" variant="solid" class="py-5 text-base w-full !bg-[#0047BA] hover:!bg-[#003ea3]">
-						{{ __("Request Overtime") }}
-					</Button>
-				</router-link>
+					<router-link :to="{ name: 'OvertimeFormView' }" v-slot="{ navigate }">
+						<button type="button" class="box-border w-full h-14 rounded-[18px] bg-white text-[#13204A] text-[17px] font-extrabold" @click="navigate">
+							{{ __("Request Overtime") }}
+						</button>
+					</router-link>
+				</section>
 
 				<!-- Lembur tim: hanya tampil bila ada lembur yang menunggu persetujuan user ini -->
-				<div v-if="teamOvertime.data?.length" class="flex flex-col bg-white rounded-xl border border-gray-100 shadow-sm">
-					<div class="flex items-center justify-between px-4 pt-3 pb-2">
-						<div class="text-base font-semibold text-gray-900">{{ __("Team overtime") }}</div>
-						<span class="text-[11px] font-medium rounded-full px-2 py-0.5 bg-yellow-100 text-yellow-800">
+				<div v-if="teamOvertime.data?.length" class="flex flex-col bg-white rounded-[22px]">
+					<div class="flex items-center justify-between px-4 pt-3.5 pb-2.5">
+						<div class="text-[17px] font-extrabold tracking-tight text-[#101828]">{{ __("Team overtime") }}</div>
+						<span class="text-[11px] font-bold rounded-full px-2 py-0.5 bg-[#FDF2D9] text-[#8A5200]">
 							{{ __("{0} waiting", [teamOvertime.data.length]) }}
 						</span>
 					</div>
-					<div v-for="item in teamOvertime.data" :key="item.name" class="px-4 py-3 border-t border-gray-100">
+					<div v-for="item in teamOvertime.data" :key="item.name" class="px-4 py-3 border-t border-[#E8ECF1]">
 						<div class="flex items-start justify-between gap-3">
 							<div>
-								<div class="text-sm font-medium text-gray-900">{{ item.employee_name }}</div>
-								<div class="text-[12px] text-gray-500">
+								<div class="text-[15px] font-bold text-[#101828]">{{ item.employee_name }}</div>
+								<div class="text-[13px] text-[#566275]">
 									{{ formatDate(item.overtime_date) }} · {{ __("{0} hours", [item.total_hours]) }} · {{ sessionText(item) }}
 								</div>
-								<div class="text-[12px] text-gray-500">{{ item.branch }} · {{ __(item.day_type) }}</div>
-								<div v-if="item.note" class="text-[12px] text-gray-600 mt-0.5">“{{ item.note }}”</div>
+								<div class="text-[13px] text-[#566275]">{{ item.branch }} · {{ __(item.day_type) }}</div>
+								<div v-if="item.note" class="text-[13px] text-[#566275] mt-0.5">“{{ item.note }}”</div>
 							</div>
-							<span class="shrink-0 text-[11px] font-medium rounded-full px-2 py-0.5" :class="stateClass(item.workflow_state)">
+							<span class="shrink-0 text-[11px] font-bold rounded-full px-2 py-0.5" :class="stateClass(item.workflow_state)">
 								{{ __(item.workflow_state) }}
 							</span>
 						</div>
-						<div class="grid grid-cols-2 gap-2 mt-2">
+						<div class="grid grid-cols-2 gap-2 mt-2.5">
 							<Button variant="outline" :loading="acting === item.name + 'Tolak'" @click="act(item, 'Tolak')">
 								{{ __("Reject") }}
 							</Button>
@@ -57,31 +59,36 @@
 					</div>
 				</div>
 
-				<div v-if="myOvertime.data?.length" class="flex flex-col bg-white rounded-xl border border-gray-100 shadow-sm">
+				<div v-if="myOvertime.data?.length" class="flex flex-col bg-white rounded-[22px]">
 					<div
 						v-for="(item, index) in myOvertime.data"
 						:key="item.name"
-						class="flex flex-row items-center justify-between gap-3 p-4"
-						:class="index < myOvertime.data.length - 1 && 'border-b border-gray-100'"
+						class="flex flex-row items-center justify-between gap-3 px-4 py-3.5"
+						:class="index > 0 && 'border-t border-[#E8ECF1]'"
 					>
 						<div class="flex flex-col gap-0.5">
-							<div class="text-base text-gray-900 font-medium">
+							<div class="text-[15px] text-[#101828] font-bold">
 								{{ formatDate(item.overtime_date) }} · {{ __("{0} hours", [item.total_hours]) }}
 							</div>
-							<div class="text-[12px] text-gray-500">
+							<div class="text-[13px] text-[#566275]">
 								{{ __(item.day_type) }} · {{ sessionText(item) }}
 							</div>
 						</div>
-						<span class="shrink-0 text-[11px] font-medium rounded-full px-2 py-0.5" :class="stateClass(item.workflow_state)">
+						<span class="shrink-0 text-[11px] font-bold rounded-full px-2 py-0.5" :class="stateClass(item.workflow_state)">
 							{{ __(item.workflow_state || "Draft") }}
 						</span>
 					</div>
 				</div>
 
-				<EmptyState
-					v-else-if="!myOvertime.loading"
-					:message="__('No overtime yet')"
-				/>
+				<section v-else-if="!myOvertime.loading" class="bg-white rounded-[22px]">
+					<div class="flex flex-col items-center text-center gap-1 px-4 pt-7 pb-6">
+						<div class="w-[72px] h-[72px] rounded-full bg-[#EAF0FB] text-[#0047BA] grid place-items-center mb-3">
+							<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500" /></svg>
+						</div>
+						<p class="m-0 text-[16px] leading-[22px] font-bold text-[#101828]">{{ __("No overtime yet") }}</p>
+						<p class="m-0 text-[13px] leading-[18px] text-[#566275] max-w-[270px]">{{ __("Overtime requests and their approval status will show up here.") }}</p>
+					</div>
+				</section>
 			</div>
 		</template>
 	</BaseLayout>

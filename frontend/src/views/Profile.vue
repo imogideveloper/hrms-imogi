@@ -1,110 +1,96 @@
 <template>
 	<ion-page>
-		<ion-content class="ion-padding">
+		<ion-content class="ion-padding" style="--background: #F3F5F8">
 			<div class="flex flex-col h-screen w-screen">
 				<div class="w-full sm:w-96">
 					<header
-						class="flex flex-row bg-white shadow-sm py-4 px-3 items-center justify-between border-b sticky top-0 z-10"
+						class="flex flex-row bg-white py-0 px-1 h-16 items-center border-b border-[#E4E8EE] sticky top-0 z-10"
 					>
-						<div class="flex flex-row items-center">
-							<Button
-								variant="ghost"
-								class="!pl-0 hover:bg-white"
-								@click="router.back()"
-							>
-								<FeatherIcon name="chevron-left" class="h-5 w-5" />
-							</Button>
-							<h2 class="text-xl font-semibold text-gray-900">{{ __("Profile") }}</h2>
-						</div>
+						<button type="button" aria-label="Back" class="w-11 h-11 shrink-0 grid place-items-center text-[#101828]" @click="router.back()">
+							<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg>
+						</button>
+						<h2 class="text-[19px] leading-[26px] font-extrabold tracking-tight text-[#101828] m-0">{{ __("Profile") }}</h2>
 					</header>
 
-					<div class="flex flex-col items-center mt-5 p-4">
+					<div class="flex flex-col mt-5 p-4">
 						<!-- Profile Image -->
-						<img
-							v-if="user.data.user_image"
-							class="h-24 w-24 rounded-full object-cover"
-							:src="user.data.user_image"
-							:alt="user.data.first_name"
-						/>
-						<div
-							v-else
-							class="flex items-center justify-center bg-gray-200 uppercase text-gray-600 h-24 w-24 rounded-full object-cover"
-						>
-							{{ user.data.first_name[0] }}
-						</div>
+						<div class="flex items-center gap-4 px-1 pt-3 pb-1">
+							<img
+								v-if="user.data.user_image"
+								class="h-20 w-20 rounded-full object-cover shrink-0"
+								:src="user.data.user_image"
+								:alt="user.data.first_name"
+							/>
+							<div
+								v-else
+								class="flex items-center justify-center bg-[#0047BA] text-white text-[32px] font-extrabold uppercase h-20 w-20 rounded-full shrink-0"
+							>
+								{{ user.data.first_name[0] }}
+							</div>
 
-						<div class="flex flex-col gap-1.5 items-center mt-2 mb-5">
-							<span v-if="employee" class="text-lg font-bold text-gray-900">{{
-								employee?.data?.employee_name
-							}}</span>
-							<span v-if="employee" class="font-normal text-sm text-gray-500">{{
-								employee?.data?.designation
-							}}</span>
+							<div class="min-w-0">
+								<h2 v-if="employee" class="text-[22px] leading-[28px] font-extrabold tracking-tight text-[#101828] m-0">
+									{{ employee?.data?.employee_name }}
+								</h2>
+								<p v-if="employee" class="text-[15px] leading-[21px] font-semibold text-[#101828] m-0 mt-0.5">
+									{{ employee?.data?.designation }}
+								</p>
+							</div>
 						</div>
 
 						<!-- Profile Links -->
 						<div class="flex flex-col gap-5 my-4 w-full">
-							<div class="flex flex-col bg-white rounded">
-								<div
-									class="flex flex-row cursor-pointer flex-start p-4 items-center justify-between border-b"
-									v-for="link in profileLinks"
+							<div class="flex flex-col bg-white rounded-[22px] px-4">
+								<button
+									class="flex flex-row cursor-pointer items-center gap-3.5 py-3.5 w-full bg-transparent text-left"
+									:class="idx > 0 && 'border-t border-[#E8ECF1]'"
+									v-for="(link, idx) in profileLinks"
 									:key="link.title"
 									@click="openInfoModal(link)"
 								>
-									<div class="flex flex-row items-center gap-3 grow">
-										<FeatherIcon
-											:name="link.icon"
-											class="h-5 w-5 text-gray-500"
-										/>
-										<div class="text-base font-normal text-gray-800">
-											{{ link.title }}
-										</div>
-									</div>
-									<FeatherIcon
-										name="chevron-right"
-										class="h-5 w-5 text-gray-500"
-									/>
-								</div>
+									<span class="w-10 h-10 shrink-0 rounded-[13px] bg-[#EAF0FB] text-[#0047BA] grid place-items-center">
+										<FeatherIcon :name="link.icon" class="h-[21px] w-[21px]" />
+									</span>
+									<span class="flex-1 min-w-0">
+										<span class="block text-[15px] font-bold text-[#101828]">{{ link.title }}</span>
+										<span class="block text-[13px] leading-[18px] text-[#566275]">{{ link.subtitle }}</span>
+									</span>
+									<FeatherIcon name="chevron-right" class="h-[18px] w-[18px] text-[#566275] shrink-0" />
+								</button>
 							</div>
 						</div>
 
 						<!-- Settings -->
-						<div
-							class="flex flex-col gap-5 my-4 w-full"
-						>
-							<div class="flex flex-col bg-white rounded">
+						<div class="flex flex-col gap-5 my-4 w-full">
+							<div class="flex flex-col bg-white rounded-[22px] px-4">
 								<router-link
 									:to="{ name: 'Settings' }"
-									class="flex flex-row cursor-pointer flex-start p-4 items-center justify-between border-b"
+									class="flex flex-row items-center gap-3.5 py-3.5 w-full"
 								>
-									<div class="flex flex-row items-center gap-3 grow">
-										<FeatherIcon
-											name="settings"
-											class="h-5 w-5 text-gray-500"
-										/>
-										<div class="text-base font-normal text-gray-800">
-											{{ __("Settings") }}
-										</div>
-									</div>
-									<FeatherIcon
-										name="chevron-right"
-										class="h-5 w-5 text-gray-500"
-									/>
+									<span class="w-10 h-10 shrink-0 rounded-[13px] bg-[#EAF0FB] text-[#0047BA] grid place-items-center">
+										<FeatherIcon name="settings" class="h-[21px] w-[21px]" />
+									</span>
+									<span class="flex-1 min-w-0">
+										<span class="block text-[15px] font-bold text-[#101828]">{{ __("Settings") }}</span>
+										<span class="block text-[13px] leading-[18px] text-[#566275]">{{ __("App preferences") }}</span>
+									</span>
+									<FeatherIcon name="chevron-right" class="h-[18px] w-[18px] text-[#566275] shrink-0" />
 								</router-link>
 							</div>
 						</div>
 
-						<Button
+						<button
+							type="button"
+							class="shrink-0 h-[52px] rounded-[18px] bg-transparent text-[#B3141C] text-[15px] font-bold flex items-center justify-center gap-2"
 							@click="logout"
-							variant="outline"
-							theme="red"
-							class="w-full shadow py-4 mt-5"
 						>
-							<template #prefix>
-								<FeatherIcon name="log-out" class="w-4" />
-							</template>
+							<FeatherIcon name="log-out" class="w-[18px] h-[18px]" />
 							{{ __("Log Out") }}
-						</Button>
+						</button>
+
+						<div class="flex-1 flex items-end justify-center pt-6 pb-2">
+							<FrappeHRLogo style="width: 106px; height: 22px; mix-blend-mode: multiply; opacity: 0.6" />
+						</div>
 					</div>
 				</div>
 			</div>
@@ -134,7 +120,7 @@
 			</ion-modal>
 
 	</ion-content>
-</ion-page>
+	</ion-page>
 </template>
 
 <script setup>
@@ -147,6 +133,7 @@ import { showErrorAlert } from "@/utils/dialogs"
 import { formatCurrency } from "@/utils/formatters"
 
 import ProfileInfoModal from "@/components/ProfileInfoModal.vue"
+import FrappeHRLogo from "@/components/icons/FrappeHRLogo.vue"
 
 import { arePushNotificationsEnabled } from "@/data/notifications"
 
@@ -164,6 +151,7 @@ const profileLinks = [
 	{
 		icon: "user",
 		title: __("Employee Details"),
+		subtitle: __("Identity and personal data"),
 		fields: [
 			"employee_name",
 			"employee_number",
@@ -176,6 +164,7 @@ const profileLinks = [
 	{
 		icon: "file",
 		title: __("Company Information"),
+		subtitle: __("Designation, branch, and manager"),
 		fields: [
 			"company",
 			"department",
@@ -189,6 +178,7 @@ const profileLinks = [
 	{
 		icon: "book",
 		title: __("Contact Information"),
+		subtitle: __("Phone, email, and address"),
 		fields: [
 			"cell_number",
 			"personal_email",
@@ -199,6 +189,7 @@ const profileLinks = [
 	{
 		icon: "dollar-sign",
 		title: __("Salary Information"),
+		subtitle: __("Bank account and salary components"),
 		fields: [
 			"ctc",
 			"payroll_cost_center",
