@@ -1,158 +1,203 @@
 <template>
 	<div class="w-full">
-		<!-- Kartu absen ringkas (plan-hrms-mobile-ui.md): jam live, jadwal dan jam absen -->
-		<!-- Latar mengikuti waktu (pagi/siang/sore/malam) dari jam perangkat, lihat SkyBackdrop.vue -->
+		<!-- Kartu absen: jam live, latar mengikuti waktu (lihat SkyBackdrop.vue) -->
 		<div
-			class="rounded-2xl p-4 text-white relative overflow-hidden transition-[background] duration-1000"
+			class="rounded-[28px] p-5 pb-4 text-white relative overflow-hidden transition-[background] duration-1000"
 			:style="{ background: skyBackground[skyPhase] }"
 		>
 			<SkyBackdrop :phase="skyPhase" />
-			<div class="relative flex items-start justify-between gap-2">
-				<div>
-					<div class="text-[13px] text-white/80">
-						{{ __("{0}, {1}", [greeting, employee?.data?.first_name]) }}
-						<span v-if="summary?.branch"> · {{ summary.branch }}</span>
-					</div>
-					<!-- Otoexpert: jam live, berdetak tiap detik dari jam perangkat -->
-					<div class="text-[30px] leading-none font-bold tabular-nums tracking-tight mt-2">
-						{{ dayjs(now).format("HH.mm") }}<span class="text-[18px] font-semibold text-white/70">.{{ dayjs(now).format("ss") }}</span>
-					</div>
-					<div class="text-[15px] font-semibold mt-1.5">
-						{{ dayjs(now).format("dddd, D MMMM YYYY") }}
-					</div>
+			<div class="relative">
+				<div class="text-[13px] text-white/80 font-medium">
+					{{ __("{0}, {1}", [greeting, employee?.data?.first_name]) }}
+					<span v-if="summary?.branch"> · {{ summary.branch }}</span>
 				</div>
-				<router-link
-					v-if="settings.data?.allow_employee_checkin_from_mobile_app && !checkinRequired"
-					:to="{ name: 'EmployeeCheckinListView' }"
-					class="shrink-0 rounded-full bg-white/15 p-2"
-					:aria-label="__('Employee Checkin History')"
-				>
-					<FeatherIcon name="list" class="h-4 w-4 text-white" />
-				</router-link>
+				<div class="text-[48px] leading-[52px] font-extrabold tabular-nums tracking-tight mt-2">
+					{{ dayjs(now).format("HH.mm") }}
+				</div>
+				<div class="text-[14px] font-semibold mt-1">
+					{{ dayjs(now).format("dddd, D MMMM YYYY") }}
+				</div>
 			</div>
 
-			<div class="relative grid grid-cols-2 gap-2 mt-3">
-				<div class="rounded-xl bg-white/15 px-3 py-2">
-					<div class="text-[12px] text-white/80">{{ __("In") }}</div>
-					<div class="flex items-center gap-1.5">
-						<span class="text-[18px] font-semibold">{{ formatHour(summary?.first_in) }}</span>
+			<div class="relative grid grid-cols-2 gap-2 mt-4">
+				<div class="rounded-2xl bg-black/20 px-3 py-2.5">
+					<div class="text-[13px] text-white/80">{{ __("In") }}</div>
+					<div class="flex items-center gap-1.5 mt-0.5">
+						<span class="text-[20px] font-extrabold">{{ formatHour(summary?.first_in) }}</span>
 						<span
-							v-if="summary?.first_in"
-							class="text-[11px] font-medium rounded-full px-2 py-0.5"
-							:class="summary.is_late ? 'bg-[#EC1C24] text-white' : 'bg-green-100 text-green-800'"
+							v-if="summary?.first_in && summary?.is_late"
+							class="text-[12px] font-bold rounded-full px-2 py-0.5 bg-white text-[#B3141C]"
 						>
-							{{ summary.is_late ? __("Late") : __("On time") }}
+							{{ __("Late") }}
 						</span>
 					</div>
 				</div>
-				<div class="rounded-xl bg-white/15 px-3 py-2">
-					<div class="text-[12px] text-white/80">{{ __("Out") }}</div>
-					<div class="text-[18px] font-semibold">{{ formatHour(summary?.last_out) }}</div>
+				<div class="rounded-2xl bg-black/20 px-3 py-2.5">
+					<div class="text-[13px] text-white/80">{{ rightLabel }}</div>
+					<div class="text-[20px] font-extrabold mt-0.5">{{ rightValue }}</div>
 				</div>
 			</div>
-		</div>
 
-		<!-- Check In / Out Button -->
-		<!-- Otoexpert: sudah masuk dan pulang hari ini -> tidak bisa absen lagi (dijaga juga di server) -->
-		<div
-			v-if="settings.data?.allow_employee_checkin_from_mobile_app && attendanceDone"
-			class="w-full mt-3 py-3 rounded-lg bg-green-50 border border-green-100 text-green-800 text-sm font-medium flex items-center justify-center gap-2"
-		>
-			<FeatherIcon name="check-circle" class="h-4 w-4" />
-			{{ __("Attendance for today is complete") }}
-		</div>
-		<template v-else-if="settings.data?.allow_employee_checkin_from_mobile_app">
-			<Button
-				class="w-full mt-3 py-5 text-base font-semibold drop-shadow-sm"
+			<!-- Tombol check in/out, atau status sudah selesai, menyatu di dalam kartu -->
+			<div
+				v-if="settings.data?.allow_employee_checkin_from_mobile_app && attendanceDone"
+				class="relative h-14 mt-4 rounded-[18px] bg-black/25 flex items-center justify-center gap-2 text-[16px] font-bold"
+			>
+				<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+					<path d="M5 12.5l4.5 4.5L19 7.5" />
+				</svg>
+				{{ __("Already checked out") }}
+			</div>
+			<button
+				v-else-if="settings.data?.allow_employee_checkin_from_mobile_app"
 				id="open-checkin-modal"
-				:variant="nextAction.action === 'IN' ? 'solid' : 'subtle'"
-				:theme="nextAction.action === 'IN' ? 'green' : 'red'"
-				:loading="checkins.list.loading"
+				type="button"
+				class="relative w-full h-14 mt-4 rounded-[18px] bg-white font-extrabold text-[17px] active:scale-[0.97] transition-transform disabled:opacity-60"
+				:style="{ color: skyDeep[skyPhase] }"
+				:disabled="checkins.list.loading"
 				@click="handleEmployeeCheckin"
 			>
-				<template #prefix>
-					<FeatherIcon :name="nextAction.action === 'IN' ? 'log-in' : 'log-out'" class="w-4" />
-				</template>
 				{{ nextAction.label }}
-			</Button>
-		</template>
+			</button>
 
-		<div v-else class="font-medium text-sm text-gray-500 mt-3 text-center">
-			{{ dayjs(now).format("ddd, D MMMM, YYYY") }}
+			<div v-else class="relative mt-4 text-center text-[14px] font-semibold">
+				{{ dayjs(now).format("ddd, D MMMM, YYYY") }}
+			</div>
 		</div>
 	</div>
 
 	<ion-modal
 		v-if="settings.data?.allow_employee_checkin_from_mobile_app"
-		ref="modal"
 		trigger="open-checkin-modal"
 		:initial-breakpoint="1"
 		:breakpoints="[0, 1]"
+		@will-dismiss="sheetStage = 'asking'"
 	>
-		<div class="h-120 w-full flex flex-col items-center justify-center gap-5 p-4 mb-5">
-			<div class="flex flex-col gap-1.5 mt-2 items-center justify-center">
-				<div class="font-bold text-xl">
-					{{ dayjs(checkinTimestamp).format("hh:mm:ss a") }}
-				</div>
-				<div class="font-medium text-gray-500 text-sm">
-					{{ dayjs().format("D MMM, YYYY") }}
-				</div>
-			</div>
+		<div class="w-full px-5 pt-1 pb-7 box-border">
+			<div class="w-10 h-[5px] rounded-full bg-gray-300 mx-auto mb-6" />
 
-			<template v-if="needsLocation">
+			<!-- Tahap 1: konfirmasi -->
+			<template v-if="sheetStage === 'asking'">
+				<h2 class="text-[22px] leading-[28px] font-extrabold tracking-tight">
+					{{ __("{0} now?", [nextAction.label]) }}
+				</h2>
+				<p class="text-[15px] leading-[22px] text-gray-500 mt-1.5 mb-5">
+					{{
+						nextAction.action === "IN"
+							? __("Your check-in time will be recorded as {0}.", [dayjs(checkinTimestamp).format("HH.mm")])
+							: __("Your check-out time will be recorded as {0}.", [dayjs(checkinTimestamp).format("HH.mm")])
+					}}
+				</p>
+
 				<div
-					class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium"
-					:class="locationReady ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-500'"
+					v-if="nextAction.action === 'OUT' && summary?.first_in"
+					class="grid grid-cols-3 bg-gray-50 rounded-[20px] p-4 mb-5"
 				>
-					<FeatherIcon :name="locationReady ? 'map-pin' : 'loader'" class="h-3.5 w-3.5" />
-					<span>{{ locationStatus }}</span>
+					<div>
+						<p class="text-[13px] text-gray-500 m-0">{{ __("In") }}</p>
+						<p class="text-[18px] font-extrabold mt-0.5 m-0">{{ formatHour(summary.first_in) }}</p>
+					</div>
+					<div>
+						<p class="text-[13px] text-gray-500 m-0">{{ __("Out") }}</p>
+						<p class="text-[18px] font-extrabold mt-0.5 m-0">{{ dayjs(checkinTimestamp).format("HH.mm") }}</p>
+					</div>
+					<div>
+						<p class="text-[13px] text-gray-500 m-0">{{ __("Duration") }}</p>
+						<p class="text-[18px] font-extrabold mt-0.5 m-0">{{ workedDuration }}</p>
+					</div>
 				</div>
 
-				<!-- Otoexpert: geofence cabang (dicek ulang di server, checkin_gate.py) -->
-				<div
-					v-if="geofence"
-					class="w-full rounded-xl px-3 py-2 text-sm text-center"
-					:class="geofenceBlocked && (geofence.missing || locationReady) ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-800'"
-				>
-					<template v-if="geofence.missing">
-						{{ __("Check-in location for branch {0} is not set yet. Contact HR.", [geofence.branch]) }}
-					</template>
-					<template v-else-if="!locationReady">
-						{{ __("Checking your distance to {0}...", [geofence.branch]) }}
-					</template>
-					<template v-else-if="geofenceBlocked">
-						{{ __("You are {0} m from {1}. Check-in is only allowed within {2} m.", [distanceToBranch, geofence.branch, geofence.radius]) }}
-					</template>
-					<template v-else>
-						{{ __("You are {0} m from {1}, within the check-in area.", [distanceToBranch, geofence.branch]) }}
-					</template>
-				</div>
-
-				<div class="rounded-xl border-4 border-[#0047BA]/10 translate-z-0 block overflow-hidden w-full h-170">
-					<iframe
-						width="100%"
-						height="170"
-						frameborder="0"
-						scrolling="no"
-						marginheight="0"
-						marginwidth="0"
-						style="border: 0"
-						:src="`https://maps.google.com/maps?q=${latitude},${longitude}&hl=en&z=15&amp;output=embed`"
+				<template v-if="needsLocation">
+					<div
+						class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium mb-2"
+						:class="locationReady ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-500'"
 					>
-					</iframe>
-				</div>
+						<FeatherIcon :name="locationReady ? 'map-pin' : 'loader'" class="h-3.5 w-3.5" />
+						<span>{{ locationStatus }}</span>
+					</div>
+
+					<!-- Otoexpert: geofence cabang (dicek ulang di server, checkin_gate.py) -->
+					<div
+						v-if="geofence"
+						class="w-full rounded-xl px-3 py-2 text-sm text-center mb-3"
+						:class="geofenceBlocked && (geofence.missing || locationReady) ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-800'"
+					>
+						<template v-if="geofence.missing">
+							{{ __("Check-in location for branch {0} is not set yet. Contact HR.", [geofence.branch]) }}
+						</template>
+						<template v-else-if="!locationReady">
+							{{ __("Checking your distance to {0}...", [geofence.branch]) }}
+						</template>
+						<template v-else-if="geofenceBlocked">
+							{{ __("You are {0} m from {1}. Check-in is only allowed within {2} m.", [distanceToBranch, geofence.branch, geofence.radius]) }}
+						</template>
+						<template v-else>
+							{{ __("You are {0} m from {1}, within the check-in area.", [distanceToBranch, geofence.branch]) }}
+						</template>
+					</div>
+
+					<div class="rounded-xl border-4 border-[#0047BA]/10 translate-z-0 block overflow-hidden w-full h-[170px] mb-5">
+						<iframe
+							width="100%"
+							height="170"
+							frameborder="0"
+							scrolling="no"
+							marginheight="0"
+							marginwidth="0"
+							style="border: 0"
+							:src="`https://maps.google.com/maps?q=${latitude},${longitude}&hl=en&z=15&output=embed`"
+						>
+						</iframe>
+					</div>
+				</template>
+
+				<Button
+					:loading="checkins.insert.loading"
+					:disabled="geofenceBlocked"
+					variant="solid"
+					theme="blue"
+					class="w-full !h-14 !rounded-[18px] !text-[17px] !font-extrabold"
+					@click="submitLog(nextAction.action)"
+				>
+					{{ __("Yes, {0}", [nextAction.label.toLowerCase()]) }}
+				</Button>
+				<button
+					type="button"
+					class="w-full h-12 mt-1 bg-transparent text-[15px] font-bold"
+					@click="modalController.dismiss()"
+				>
+					{{ __("Cancel") }}
+				</button>
 			</template>
 
-			<Button
-				:loading="checkins.insert.loading"
-				:disabled="geofenceBlocked"
-				variant="solid"
-				:theme="nextAction.action === 'IN' ? 'green' : 'red'"
-				class="w-full py-5 text-sm"
-				@click="submitLog(nextAction.action)"
-			>
-				{{ __("Confirm {0}", [nextAction.label]) }}
-			</Button>
+			<!-- Tahap 2: berhasil -->
+			<template v-else>
+				<div class="flex flex-col items-center text-center">
+					<div class="hx-pop w-[88px] h-[88px] rounded-full bg-[#0047BA] text-white grid place-items-center">
+						<svg aria-hidden="true" width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+							<path class="hx-draw" d="M5 12.5l4.5 4.5L19 7.5" />
+						</svg>
+					</div>
+					<h2 class="text-[22px] leading-[28px] font-extrabold tracking-tight mt-5">
+						{{ __("{0} successful", [nextAction.label]) }}
+					</h2>
+					<p class="text-[15px] leading-[22px] text-gray-500 mt-1.5 mb-6">
+						{{
+							nextAction.action === "IN"
+								? __("Recorded at {0}. Have a good day at work.", [dayjs(checkinTimestamp).format("HH.mm")])
+								: __("Recorded at {0}. You worked {1} today.", [dayjs(checkinTimestamp).format("HH.mm"), workedDuration])
+						}}
+					</p>
+				</div>
+				<Button
+					variant="solid"
+					theme="blue"
+					class="w-full !h-14 !rounded-[18px] !text-[17px] !font-extrabold"
+					@click="modalController.dismiss()"
+				>
+					{{ __("Done") }}
+				</Button>
+			</template>
 		</div>
 	</ion-modal>
 </template>
@@ -179,6 +224,9 @@ const latitude = ref(0)
 const longitude = ref(0)
 const locationStatus = ref("")
 const locationReady = ref(false)
+// Dua tahap di sheet yang sama: tanya dulu, baru tampilan berhasil - sheet-nya sendiri
+// tetap satu ion-modal (breakpoint bottom-sheet bawaan Ionic), cuma isinya diganti.
+const sheetStage = ref("asking")
 
 const now = ref(new Date())
 let clockInterval = null
@@ -206,6 +254,13 @@ const skyBackground = {
 	day: "linear-gradient(160deg, #003A99 0%, #0047BA 55%, #1E6FE0 100%)",
 	evening: "linear-gradient(165deg, #7C2D12 0%, #D9541E 55%, #F59E0B 100%)",
 	night: "linear-gradient(170deg, #0B1530 0%, #13204A 60%, #1E2A5A 100%)",
+}
+// Warna teks tombol putih di dalam kartu, senada dengan gradasinya masing-masing
+const skyDeep = {
+	morning: "#1A5C9E",
+	day: "#0047BA",
+	evening: "#9A3412",
+	night: "#13204A",
 }
 
 // Ringkasan hari ini dari server (jadwal shift, jam masuk/pulang, terlambat)
@@ -246,6 +301,30 @@ const nextAction = computed(() => {
 	return lastLog?.value?.log_type === "IN"
 		? { action: "OUT", label: __("Check Out") }
 		: { action: "IN", label: __("Check In") }
+})
+
+// Durasi kerja berjalan (sejak absen masuk sampai sekarang, atau sampai absen pulang kalau sudah)
+const workedDuration = computed(() => {
+	if (!summary.value?.first_in) return ""
+	const start = dayjs(summary.value.first_in)
+	const end = summary.value.last_out ? dayjs(summary.value.last_out) : dayjs(now.value)
+	const minutes = Math.max(0, end.diff(start, "minute"))
+	const h = Math.floor(minutes / 60)
+	const m = minutes % 60
+	if (h <= 0) return __("{0} min", [m])
+	return __("{0} h {1} min", [h, m])
+})
+
+// Kotak kanan kartu: "Keluar" (kosong / jam pulang) di luar jam kerja, "Sudah bekerja" (durasi
+// berjalan) selama sudah absen masuk tapi belum pulang
+const rightLabel = computed(() => {
+	if (!summary.value?.first_in || attendanceDone.value) return __("Out")
+	return __("Already worked")
+})
+const rightValue = computed(() => {
+	if (!summary.value?.first_in) return "--.--"
+	if (attendanceDone.value) return formatHour(summary.value.last_out)
+	return workedDuration.value
 })
 
 // Otoexpert: geofence cabang dari get_home_summary (null = bebas lokasi)
@@ -304,6 +383,7 @@ const fetchLocation = () => {
 }
 
 const handleEmployeeCheckin = () => {
+	sheetStage.value = "asking"
 	checkinTimestamp.value = dayjs().format("YYYY-MM-DD HH:mm:ss")
 
 	if (needsLocation.value) {
@@ -336,15 +416,10 @@ const submitLog = (logType) => {
 					return
 				}
 
-				modalController.dismiss()
 				homeSummary.reload()
-				toast({
-					title: __("Success"),
-					text: __("{0} successful!", [actionLabel]),
-					icon: "check-circle",
-					position: "bottom-center",
-					iconClasses: "text-green-500",
-				})
+				// Otoexpert: tahap "berhasil" di sheet yang sama (bukan toast lagi) - checkmark
+				// animasi, lihat <style> di bawah.
+				sheetStage.value = "success"
 			},
 			onError(error) {
 				let messages = error.messages?.length ? error.messages : [__("{0} failed!", [actionLabel])]
@@ -371,7 +446,7 @@ onMounted(() => {
 			homeSummary.reload()
 		}
 	})
-	// Tiap detik: untuk jam live (juga tanggal/salam/suasana kartu)
+	// Tiap detik: untuk jam live (juga tanggal/salam/suasana kartu/durasi kerja)
 	clockInterval = setInterval(() => {
 		now.value = new Date()
 	}, 1000)
@@ -383,3 +458,30 @@ onBeforeUnmount(() => {
 	clearInterval(clockInterval)
 })
 </script>
+
+<style scoped>
+.hx-pop {
+	animation: hxPop 0.4s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.hx-draw {
+	stroke-dasharray: 40;
+	stroke-dashoffset: 0;
+	animation: hxDraw 0.5s 0.12s ease-out backwards;
+}
+@keyframes hxPop {
+	from {
+		transform: scale(0.6);
+	}
+}
+@keyframes hxDraw {
+	from {
+		stroke-dashoffset: 40;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.hx-pop,
+	.hx-draw {
+		animation: none !important;
+	}
+}
+</style>
