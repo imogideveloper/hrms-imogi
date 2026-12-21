@@ -9,7 +9,6 @@
 					<HomeMenu />
 					<WeekAttendance />
 					<HomeInfoCards />
-					<RequestPanel />
 				</template>
 				<div v-else-if="checkinRequired" class="w-full text-center text-sm text-gray-600">
 					<p>{{ __("Check in first to open the other menus.") }}</p>
@@ -34,7 +33,6 @@ import { inject, markRaw } from "vue"
 import CheckInPanel from "@/components/CheckInPanel.vue"
 import QuickLinks from "@/components/QuickLinks.vue"
 import BaseLayout from "@/components/BaseLayout.vue"
-import RequestPanel from "@/components/RequestPanel.vue"
 import HomeMenu from "@/components/HomeMenu.vue"
 import WeekAttendance from "@/components/WeekAttendance.vue"
 import HomeInfoCards from "@/components/HomeInfoCards.vue"
