@@ -1,12 +1,30 @@
 <template>
-	<div class="w-full">
-		<TabButtons
-			v-if="showTeamRequestsTab"
-			:buttons="TAB_BUTTONS"
-			v-model="activeTab"
-		/>
+	<div class="w-full bg-white rounded-[22px] p-4">
+		<h2 class="text-[17px] font-extrabold tracking-tight text-[#101828] m-0 mb-3">{{ __("Requests") }}</h2>
+
+		<div v-if="showTeamRequestsTab" class="grid grid-cols-2 bg-[#E9EDF3] rounded-2xl p-1">
+			<button
+				type="button"
+				class="h-11 rounded-xl text-[14px] font-bold text-[#101828]"
+				:class="activeTab === 'My Requests' ? 'bg-white' : 'bg-transparent'"
+				:aria-pressed="activeTab === 'My Requests'"
+				@click="activeTab = 'My Requests'"
+			>
+				{{ __("Mine") }}
+			</button>
+			<button
+				type="button"
+				class="h-11 rounded-xl text-[14px] font-bold text-[#101828]"
+				:class="activeTab === 'Team Requests' ? 'bg-white' : 'bg-transparent'"
+				:aria-pressed="activeTab === 'Team Requests'"
+				@click="activeTab = 'Team Requests'"
+			>
+				{{ __("Team") }}
+			</button>
+		</div>
 		<!-- Otoexpert: judul + empty state selalu tampil supaya bagian ini tidak hilang (plan-hrms-mobile-ui.md) -->
 		<div v-else class="text-base font-semibold text-gray-900">{{ __("My Requests") }}</div>
+
 		<RequestList
 			v-if="activeTab == 'My Requests'"
 			:items="myRequests"
@@ -24,7 +42,6 @@
 <script setup>
 import { ref, inject, onMounted, computed, markRaw } from "vue"
 
-import TabButtons from "@/components/TabButtons.vue"
 import RequestList from "@/components/RequestList.vue"
 
 import { myAttendanceRequests, myShiftRequests, teamShiftRequests, teamAttendanceRequests } from "@/data/attendance"
@@ -41,10 +58,9 @@ import { myOvertime } from "@/data/homeSummary"
 
 import { useListUpdate } from "@/composables/realtime"
 
+const __ = inject("$translate")
 const activeTab = ref("My Requests")
 const socket = inject("$socket")
-
-const TAB_BUTTONS = ["My Requests", "Team Requests"] // __("My Requests"), __("Team Requests")
 
 const myRequests = computed(() =>
 	updateRequestDetails(myLeaves, myClaims, myShiftRequests, myAttendanceRequests, myOvertimeRequests)

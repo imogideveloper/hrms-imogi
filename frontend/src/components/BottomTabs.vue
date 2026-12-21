@@ -10,13 +10,16 @@
 			:tab="item.title"
 			:href="item.route"
 			:class="[
-				'bg-white text-xs space-y-1.5 !hover:border-gray-300 !hover:text-[#0047BA] transition active:scale-95',
-				route.path === item.route
-					? 'border-[#0047BA] text-[#0047BA] font-semibold'
-					: 'text-gray-600 font-normal',
+				'bg-white text-xs gap-[3px] !hover:border-gray-300 !hover:text-[#0047BA] transition active:scale-95',
+				route.path === item.route ? 'text-[#0047BA] font-bold' : 'text-[#566275] font-bold',
 			]"
 		>
-			<component :is="item.icon" class="h-5 w-5" />
+			<span
+				class="w-[52px] h-[30px] rounded-[15px] flex items-center justify-center"
+				:style="{ background: route.path === item.route ? '#DFE9FA' : 'transparent' }"
+			>
+				<component :is="item.icon" class="h-[22px] w-[22px]" />
+			</span>
 			<div>{{ item.title }}</div>
 		</ion-tab-button>
 	</ion-tab-bar>

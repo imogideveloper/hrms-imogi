@@ -1,46 +1,44 @@
 <template>
 	<!-- Otoexpert: slip gaji terakhir + libur berikutnya (plan-hrms-mobile-ui.md) -->
 	<div class="flex flex-col gap-3 w-full">
-		<div class="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
-			<div class="flex items-center justify-between">
-				<div class="text-base font-semibold text-gray-900">{{ __("Latest salary slip") }}</div>
-				<button
-					v-if="slip"
-					class="p-1 text-gray-500"
-					:aria-label="showAmount ? __('Hide amount') : __('Show amount')"
-					@click="toggleAmount"
-				>
-					<FeatherIcon :name="showAmount ? 'eye' : 'eye-off'" class="h-5 w-5" />
-				</button>
-			</div>
+		<div class="bg-white rounded-[22px] py-[14px] pl-4 pr-2 flex items-center gap-2">
 			<router-link
 				v-if="slip"
 				:to="{ name: 'SalarySlipDetailView', params: { id: slip.name } }"
-				class="flex items-center justify-between mt-1"
+				class="flex-1 min-w-0"
 			>
-				<div>
-					<div class="text-xs text-gray-500">
-						{{ dayjs(slip.start_date).format("D MMM") }} – {{ dayjs(slip.end_date).format("D MMM YYYY") }}
-					</div>
-					<div class="text-xl font-semibold text-gray-900 mt-0.5">
-						{{ showAmount ? formatCurrency(slip.net_pay, slip.currency) : "Rp ••••••••" }}
-					</div>
-					<div class="text-[11px] text-gray-500">{{ __("Take home pay") }}</div>
-				</div>
-				<FeatherIcon name="chevron-right" class="h-5 w-5 text-gray-400" />
+				<span class="block text-[13px] text-[#566275]">
+					{{ __("Net pay, {0} – {1}", [dayjs(slip.start_date).format("D MMM"), dayjs(slip.end_date).format("D MMM")]) }}
+				</span>
+				<span class="block mt-0.5 text-[22px] leading-[28px] font-extrabold text-[#101828]">
+					{{ showAmount ? formatCurrency(slip.net_pay, slip.currency) : "Rp ••••••••" }}
+				</span>
 			</router-link>
-			<div v-else class="text-sm text-gray-500 mt-1">{{ __("No salary slips found") }}</div>
+			<div v-else class="flex-1 text-sm text-[#566275]">{{ __("No salary slips found") }}</div>
+			<button
+				v-if="slip"
+				type="button"
+				class="w-12 h-12 shrink-0 rounded-full bg-transparent text-[#566275] grid place-items-center"
+				:aria-label="showAmount ? __('Hide amount') : __('Show amount')"
+				@click="toggleAmount"
+			>
+				<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12" />
+					<circle cx="12" cy="12" r="3" />
+					<path v-if="!showAmount" d="M4 4l16 16" />
+				</svg>
+			</button>
 		</div>
 
-		<div v-if="holiday" class="bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex items-center gap-3">
-			<div class="h-10 w-10 shrink-0 rounded-xl bg-[#EC1C24]/10 flex items-center justify-center">
-				<FeatherIcon name="calendar" class="h-5 w-5 text-[#EC1C24]" />
+		<div v-if="holiday" class="bg-white rounded-[22px] px-4 flex items-center gap-3.5 py-[14px]">
+			<div class="w-12 h-[52px] shrink-0 rounded-[14px] bg-[#FDE7E8] text-[#B3141C] flex flex-col items-center justify-center">
+				<span class="text-[18px] leading-[21px] font-extrabold">{{ dayjs(holiday.date).format("D") }}</span>
+				<span class="text-[12px] leading-[15px] font-bold">{{ dayjs(holiday.date).format("MMM") }}</span>
 			</div>
 			<div class="min-w-0">
-				<div class="text-xs text-gray-500">{{ __("Next holiday") }}</div>
-				<div class="text-sm font-semibold text-gray-900 truncate">{{ holiday.description }}</div>
-				<div class="text-xs text-gray-500">
-					{{ dayjs(holiday.date).format("dddd, D MMM YYYY") }} ·
+				<div class="text-[14px] font-bold text-[#101828] truncate">{{ holiday.description }}</div>
+				<div class="text-[13px] text-[#566275] mt-0.5">
+					{{ dayjs(holiday.date).format("dddd") }},
 					{{ holiday.days_left === 0 ? __("Today") : __("in {0} days", [holiday.days_left]) }}
 				</div>
 			</div>
@@ -50,7 +48,6 @@
 
 <script setup>
 import { computed, inject, ref } from "vue"
-import { FeatherIcon } from "frappe-ui"
 
 import { homeSummary } from "@/data/homeSummary"
 import { formatCurrency } from "@/utils/formatters"
